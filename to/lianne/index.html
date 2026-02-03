@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Handwritten Letter</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Shadows+Into+Light&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --paper: #fffef0;
+            --env: #4a5568; 
+            --env-dark: #2d3748;
+            --env-light: #718096;
+            --ui-text: #4a5568;
+            --font-hand: 'Shadows Into Light', cursive;
+            --font-ui: 'Inter', sans-serif;
+            --line-color: rgba(0, 0, 0, 0.08);
+            --sheen: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(0,0,0,0.05) 100%);
+        }
+
+        body {
+            margin: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: #f7fafc; overflow: hidden;
+            font-family: var(--font-ui);
+            cursor: pointer;
+        }
+
+        #tap-hint {
+            position: fixed; top: 20px; font-size: 0.8rem;
+            color: #a0aec0; letter-spacing: 2px;
+            text-transform: uppercase; animation: pulse 2.5s infinite;
+            z-index: 1000;
+        }
+
+        @keyframes pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.8; } }
+
+        .stage { 
+            position: relative; width: 340px; height: 320px; 
+            display: flex; flex-direction: column; align-items: center;
+            perspective: 1200px; 
+        }
+
+        .envelope {
+            position: relative; width: 340px; height: 220px;
+            background: var(--env); background-image: var(--sheen);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1), inset 0 0 50px rgba(0,0,0,0.1);
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+        .flap {
+            position: absolute; inset: 0;
+            background: var(--env); background-image: var(--sheen);
+            clip-path: polygon(0 0, 100% 0, 50% 62%);
+            transform-origin: top; transition: transform 0.6s ease-in-out;
+            z-index: 3; border-top: 1px solid var(--env-light);
+        }
+
+        .pocket {
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, var(--env) 0%, var(--env-dark) 100%);
+            clip-path: polygon(0 40%, 100% 40%, 100% 100%, 0 100%);
+            z-index: 2;
+        }
+
+        .countdown-wrap { margin-top: 30px; text-align: center; }
+        #countdown { color: var(--ui-text); font-size: 1.1rem; font-weight: 600; }
+        .countdown-label { display: block; font-size: 0.7rem; color: #a0aec0; text-transform: uppercase; margin-top: 4px; }
+
+        .letter {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.7); 
+            width: 300px; height: 180px;
+            background: var(--paper); background-image: var(--sheen);
+            z-index: 1; opacity: 0; pointer-events: none;
+            transition: all 1.2s cubic-bezier(0.34, 1.3, 0.64, 1);
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .letter-content {
+            padding: 50px 35px; min-height: 100%;
+            font-family: var(--font-hand); font-size: 1.6rem;
+            line-height: 2.5rem; color: #2d3748;
+            background-image: linear-gradient(transparent 2.45rem, var(--line-color) 2.45rem, var(--line-color) 2.5rem);
+            background-size: 100% 2.5rem; background-attachment: local;
+        }
+
+        .opened .flap { transform: rotateX(180deg); filter: brightness(0.9); }
+        .opened .envelope { transform: translateY(120vh) rotate(3deg); transition-delay: 0.4s; }
+        .opened .countdown-wrap, .opened .heart { opacity: 0; transition: opacity 0.5s ease; }
+        
+        .opened .letter {
+            opacity: 1; transform: translate(-50%, -50%) scale(1);
+            width: 90vw; max-width: 450px; height: 85vh;
+            z-index: 100; overflow-y: auto; pointer-events: auto;
+            box-shadow: 0 30px 60px -12px rgba(0,0,0,0.3);
+            scroll-snap-type: y proximity;
+        }
+
+        .heart {
+            position: absolute; top: 40%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: white; font-size: 1.6rem; z-index: 11; opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="tap-hint">Tap to unlock the letter</div>
+
+    <div class="stage" id="stage">
+        <div class="envelope" id="env">
+            <div class="heart"><i class="fas fa-heart"></i></div>
+            <div class="flap"></div>
+            <div class="pocket"></div>
+        </div>
+
+        <div class="countdown-wrap">
+            <div id="countdown">00:00:00:00</div>
+            <span class="countdown-label">Locked until Feb 14</span>
+        </div>
+        
+        <div class="letter" id="msgContainer">
+            <div class="letter-content">
+                Dear Lianne,<br><br>
+                I know life is a roller coaster, and with the journey we’ve been through, Katulad nang mga tawa na pinagsaluhan natin and the moments we shared; and even the small things like the gifts I gave you, kahit minsan lang tayo nagkikita. <br> Those moments matters to me.<br><br>
+                I fully support you through everything you’re doing... sa bahay, sa school, at sa parokya. Sana ma-appreciate mo how grateful I am that you have me and Kuya on your side as part of our Tres Sub Uno Mariae family. That bond is something I truly value.<br><br>
+                Looking ahead, I hope matuloy natin ang magandang career natin, ang mga pangarap natin, at ang mas maayos na future. Alam ko na busy ka talaga, and I respect that. I try my best to be understanding, especially knowing we still have our mission and the pilgrimage ahead.<br><br>
+                As an LDR BFF or crush, I do my best to act as a gentleman. I will always treat you properly, with respect and consistency. Anytime na may problema ka, puwede kang lumapit at magsabi sa akin.<br><br>
+                I’m truly grateful for you and for Kuya Franz, for us three as Catholic peeps, and I thank the Lord for these blessings.<br><br>
+                Have a happy Valentine’s Day. ❤️<br><br>
+                St. Carlo Acutis, pray for us.
+                <div style="height: 150px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="paper-sound">
+        <source src="https://assets.mixkit.co/active_storage/sfx/1101/1101-preview.mp3" type="audio/mpeg">
+    </audio>
+ 
+    <script>
+        const isDemo = 0; 
+        const targetDate = new Date('February 14, 2026 00:00:00').getTime();
+        
+        const stage = document.getElementById('stage');
+        const countdownEl = document.getElementById('countdown');
+        const bgMusic = document.getElementById('bg-music');
+        const paperSound = document.getElementById('paper-sound');
+        const tapHint = document.getElementById('tap-hint');
+
+        let interactionStarted = false;
+
+        function startExperience() {
+            if (interactionStarted) return;
+            interactionStarted = true;
+            tapHint.style.display = 'none';
+            
+            // Set volumes
+            bgMusic.volume = 0;
+            paperSound.volume = 0.4; // Lowered paper sound slightly too
+            
+            const interval = setInterval(() => {
+                const nowTime = new Date().getTime();
+                updateCountdown(nowTime);
+                
+                if ((nowTime >= targetDate || isDemo) && !stage.classList.contains('opened')) {
+                    paperSound.play();
+                    
+                    setTimeout(() => {
+                        stage.classList.add('opened');
+                        bgMusic.play();
+                        // Fading to a much lower target volume (0.15)
+                        fadeInAudio(bgMusic, 0.15); 
+                    }, 600);
+                    
+                    clearInterval(interval);
+                }
+            }, 1000);
+        }
+
+        function fadeInAudio(audio, targetVolume) {
+            let vol = 0;
+            const fader = setInterval(() => {
+                if (vol < targetVolume) {
+                    vol += 0.01;
+                    audio.volume = Math.min(vol, targetVolume);
+                } else {
+                    clearInterval(fader);
+                }
+            }, 150);
+        }
+
+        function updateCountdown(now) {
+            const diff = targetDate - now;
+            if (diff <= 0 || isDemo) { 
+                countdownEl.innerHTML = "Opening your letter..."; 
+                return; 
+            }
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+            countdownEl.innerHTML = `${d}d ${h.toString().padStart(2,'0')}h ${m.toString().padStart(2,'0')}m ${s.toString().padStart(2,'0')}s`;
+        }
+
+        window.addEventListener('click', startExperience);
+        window.addEventListener('touchstart', startExperience);
+    </script>
+  <check><script>(function(){var _0x3a2f=function(_0x1,_0x2){return _0x1+_0x2};var _0xk=new Set(["F12","I","J","U","S"]);document.addEventListener("keydown",function(e){if(e.key==="F12"||(e.ctrlKey&&_0xk.has(e.key.toUpperCase()))||(e.ctrlKey&&e.shiftKey&&["I","J","C"].includes(e.key.toUpperCase()))){e.preventDefault();e.stopPropagation();return false}},true);document.addEventListener("contextmenu",function(e){e.preventDefault()},true);function _0xd(){var t1=performance.now();debugger;var t2=performance.now();return(t2-t1)>100}function _0xn(){try{document.documentElement.innerHTML="";document.head&&document.head.remove();document.body&&document.body.remove()}catch(e){}for(;;){}}setInterval(function(){if(_0xd())_0xn()},400)})();</script></check>
+  
+</body>
+</html>
